@@ -1,0 +1,705 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlipSketch Studio</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #171827;
+  color: white;
+}
+
+header {
+  padding: 17px 25px;
+  background: #222438;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #383b52;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  color: #a995ff;
+}
+
+header button, button {
+  border: none;
+  border-radius: 9px;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-weight: bold;
+  background: #393c56;
+  color: white;
+  transition: .15s;
+}
+
+button:hover {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+}
+
+.primary {
+  background: #8265ff;
+}
+
+.danger {
+  background: #b94761;
+}
+
+main {
+  max-width: 1250px;
+  margin: auto;
+  padding: 22px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: #24263b;
+  border: 1px solid #383b52;
+  padding: 14px;
+  border-radius: 13px;
+  margin-bottom: 18px;
+}
+
+.tool-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.tool.active {
+  background: #8265ff;
+}
+
+input[type="color"] {
+  width: 40px;
+  height: 35px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"] {
+  accent-color: #a995ff;
+  width: 95px;
+}
+
+label {
+  font-size: 12px;
+  color: #c6c6da;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 18px;
+}
+
+.canvas-panel {
+  background: #24263b;
+  padding: 17px;
+  border-radius: 14px;
+  border: 1px solid #383b52;
+}
+
+.canvas-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 13px;
+  color: #c6c6da;
+  font-size: 13px;
+}
+
+.canvas-wrap {
+  background: white;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 7px;
+  position: relative;
+  touch-action: none;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: crosshair;
+}
+
+.side-panel {
+  background: #24263b;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid #383b52;
+  height: fit-content;
+}
+
+.side-panel h3 {
+  margin-top: 0;
+  font-size: 15px;
+}
+
+.frame-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 9px;
+  margin: 14px 0;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.frame {
+  background: #34374e;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 5px;
+  cursor: pointer;
+  position: relative;
+}
+
+.frame.selected {
+  border-color: #a995ff;
+}
+
+.frame canvas {
+  background: white;
+  border-radius: 4px;
+}
+
+.frame small {
+  display: block;
+  padding: 5px 2px;
+  color: #ddd;
+}
+
+.playback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  background: #24263b;
+  padding: 15px;
+  border-radius: 13px;
+}
+
+.playback button {
+  min-width: 75px;
+}
+
+.info {
+  color: #aaaac2;
+  font-size: 12px;
+  margin-top: 18px;
+  text-align: center;
+}
+
+@media(max-width: 750px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .side-panel {
+    order: 2;
+  }
+  main {
+    padding: 12px;
+  }
+  .toolbar {
+    gap: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✏️ FlipSketch Studio</div>
+  <button class="primary" onclick="exportVideo()">⬇ Export Video</button>
+</header>
+
+<main>
+
+<div class="toolbar">
+
+  <div class="tool-group">
+    <button class="tool active" id="penBtn" onclick="setTool('pen')">✏ Pencil</button>
+    <button class="tool" id="brushBtn" onclick="setTool('brush')">🖌 Brush</button>
+    <button class="tool" id="eraserBtn" onclick="setTool('eraser')">◻ Eraser</button>
+  </div>
+
+  <div class="tool-group">
+    <label>Color</label>
+    <input type="color" id="color" value="#252525">
+  </div>
+
+  <div class="tool-group">
+    <label>Size</label>
+    <input type="range" id="size" min="1" max="40" value="5">
+    <span id="sizeValue">5</span>
+  </div>
+
+  <div class="tool-group">
+    <label>Onion Skin</label>
+    <input type="checkbox" id="onion" checked>
+  </div>
+
+  <div class="tool-group">
+    <button onclick="undo()">↶ Undo</button>
+    <button onclick="clearFrame()">Clear</button>
+  </div>
+
+</div>
+
+<div class="workspace">
+
+  <section class="canvas-panel">
+
+    <div class="canvas-header">
+      <span id="frameLabel">Frame 1</span>
+      <span>1280 × 720</span>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="canvas" width="1280" height="720"></canvas>
+    </div>
+
+    <div class="playback">
+      <button onclick="previousFrame()">◀ Previous</button>
+      <button class="primary" id="playBtn" onclick="togglePlay()">▶ Play</button>
+      <button onclick="nextFrame()">Next ▶</button>
+      <label>Speed (FPS)</label>
+      <input type="range" id="fps" min="1" max="24" value="8">
+      <span id="fpsValue">8</span>
+    </div>
+
+  </section>
+
+  <aside class="side-panel">
+
+    <h3>🎞 Your Frames</h3>
+    <div id="frameCount">1 frames</div>
+
+    <div class="frame-list" id="frameList"></div>
+
+    <button class="primary" style="width:100%" onclick="addFrame()">
+      + Add Frame
+    </button>
+
+    <button style="width:100%;margin-top:8px" onclick="duplicateFrame()">
+      Duplicate Frame
+    </button>
+
+    <button class="danger" style="width:100%;margin-top:8px"
+      onclick="deleteFrame()">
+      Delete Frame
+    </button>
+
+  </aside>
+
+</div>
+
+<div class="info">
+  Draw a picture, add another frame, and move your drawing a little.
+  Press Play to watch your animation!
+</div>
+
+</main>
+
+<script>
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const WIDTH = 1280;
+const HEIGHT = 720;
+
+let frames = [];
+let currentFrame = 0;
+let tool = "pen";
+let drawing = false;
+let lastX = 0;
+let lastY = 0;
+let playing = false;
+let playTimer = null;
+let undoHistory = [];
+
+const colorInput = document.getElementById("color");
+const sizeInput = document.getElementById("size");
+const onionInput = document.getElementById("onion");
+
+function blankFrame() {
+  const c = document.createElement("canvas");
+  c.width = WIDTH;
+  c.height = HEIGHT;
+
+  const cctx = c.getContext("2d");
+  cctx.fillStyle = "white";
+  cctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  return c;
+}
+
+frames.push(blankFrame());
+
+function saveUndo() {
+  undoHistory.push(frames[currentFrame].toDataURL());
+
+  if (undoHistory.length > 30) {
+    undoHistory.shift();
+  }
+}
+
+function undo() {
+  if (!undoHistory.length) return;
+
+  const image = new Image();
+  image.onload = () => {
+    frames[currentFrame].getContext("2d").drawImage(image, 0, 0);
+    render();
+  };
+
+  image.src = undoHistory.pop();
+}
+
+function setTool(newTool) {
+  tool = newTool;
+
+  document.querySelectorAll(".tool").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  document.getElementById(
+    newTool + "Btn"
+  ).classList.add("active");
+}
+
+sizeInput.oninput = () => {
+  document.getElementById("sizeValue").textContent = sizeInput.value;
+};
+
+document.getElementById("fps").oninput = e => {
+  document.getElementById("fpsValue").textContent = e.target.value;
+};
+
+function getPosition(e) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: (e.clientX - rect.left) * WIDTH / rect.width,
+    y: (e.clientY - rect.top) * HEIGHT / rect.height
+  };
+}
+
+canvas.addEventListener("pointerdown", e => {
+  if (playing) return;
+
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+
+  saveUndo();
+
+  const pos = getPosition(e);
+
+  drawing = true;
+  lastX = pos.x;
+  lastY = pos.y;
+
+  drawLine(pos.x, pos.y, pos.x, pos.y);
+  render();
+});
+
+canvas.addEventListener("pointermove", e => {
+  if (!drawing || playing) return;
+
+  e.preventDefault();
+
+  const pos = getPosition(e);
+
+  drawLine(lastX, lastY, pos.x, pos.y);
+
+  lastX = pos.x;
+  lastY = pos.y;
+
+  render();
+});
+
+function stopDrawing() {
+  drawing = false;
+}
+
+canvas.addEventListener("pointerup", stopDrawing);
+canvas.addEventListener("pointercancel", stopDrawing);
+canvas.addEventListener("lostpointercapture", stopDrawing);
+
+function drawLine(x1, y1, x2, y2) {
+  const c = frames[currentFrame].getContext("2d");
+
+  c.save();
+  c.lineCap = "round";
+  c.lineJoin = "round";
+
+  c.lineWidth = Number(sizeInput.value);
+  c.strokeStyle = tool === "eraser" ? "white" : colorInput.value;
+
+  if (tool === "brush") {
+    c.lineWidth *= 2;
+  }
+
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.lineTo(x2, y2);
+  c.stroke();
+
+  c.restore();
+}
+
+function render() {
+  ctx.clearRect(0, 0, WIDTH, HEIGHT);
+
+  if (onionInput.checked && currentFrame > 0 && !playing) {
+    ctx.globalAlpha = 0.18;
+    ctx.drawImage(frames[currentFrame - 1], 0, 0);
+    ctx.globalAlpha = 1;
+  }
+
+  ctx.drawImage(frames[currentFrame], 0, 0);
+
+  document.getElementById("frameLabel").textContent =
+    "Frame " + (currentFrame + 1);
+
+  document.getElementById("frameCount").textContent =
+    frames.length + " frames";
+
+  renderFrameList();
+}
+
+function renderFrameList() {
+  const list = document.getElementById("frameList");
+  list.innerHTML = "";
+
+  frames.forEach((frame, index) => {
+    const item = document.createElement("div");
+
+    item.className = "frame" +
+      (index === currentFrame ? " selected" : "");
+
+    const preview = document.createElement("canvas");
+    preview.width = 160;
+    preview.height = 90;
+
+    preview.getContext("2d").drawImage(frame, 0, 0, 160, 90);
+
+    const label = document.createElement("small");
+    label.textContent = "Frame " + (index + 1);
+
+    item.appendChild(preview);
+    item.appendChild(label);
+
+    item.onclick = () => {
+      stopPlayback();
+      currentFrame = index;
+      render();
+    };
+
+    list.appendChild(item);
+  });
+}
+
+function addFrame() {
+  stopPlayback();
+
+  frames.splice(currentFrame + 1, 0, blankFrame());
+  currentFrame++;
+
+  undoHistory = [];
+  render();
+}
+
+function duplicateFrame() {
+  stopPlayback();
+
+  const copy = document.createElement("canvas");
+  copy.width = WIDTH;
+  copy.height = HEIGHT;
+
+  copy.getContext("2d").drawImage(frames[currentFrame], 0, 0);
+
+  frames.splice(currentFrame + 1, 0, copy);
+  currentFrame++;
+
+  undoHistory = [];
+  render();
+}
+
+function deleteFrame() {
+  if (frames.length === 1) {
+    alert("You need at least one frame!");
+    return;
+  }
+
+  stopPlayback();
+
+  frames.splice(currentFrame, 1);
+  currentFrame = Math.min(currentFrame, frames.length - 1);
+
+  undoHistory = [];
+  render();
+}
+
+function clearFrame() {
+  if (!confirm("Clear this frame?")) return;
+
+  saveUndo();
+
+  const c = frames[currentFrame].getContext("2d");
+  c.fillStyle = "white";
+  c.fillRect(0, 0, WIDTH, HEIGHT);
+
+  render();
+}
+
+function nextFrame() {
+  stopPlayback();
+
+  currentFrame = (currentFrame + 1) % frames.length;
+  render();
+}
+
+function previousFrame() {
+  stopPlayback();
+
+  currentFrame =
+    (currentFrame - 1 + frames.length) % frames.length;
+
+  render();
+}
+
+function togglePlay() {
+  if (playing) {
+    stopPlayback();
+  } else {
+    startPlayback();
+  }
+}
+
+function startPlayback() {
+  if (frames.length < 1) return;
+
+  playing = true;
+  onionInput.disabled = true;
+
+  document.getElementById("playBtn").textContent = "⏸ Pause";
+
+  const fps = Number(document.getElementById("fps").value);
+
+  playTimer = setInterval(() => {
+    currentFrame = (currentFrame + 1) % frames.length;
+    render();
+  }, 1000 / fps);
+
+  render();
+}
+
+function stopPlayback() {
+  playing = false;
+
+  clearInterval(playTimer);
+
+  onionInput.disabled = false;
+
+  document.getElementById("playBtn").textContent = "▶ Play";
+
+  render();
+}
+
+// Export animation as WebM video
+
+async function exportVideo() {
+  stopPlayback();
+
+  if (!window.MediaRecorder ||
+      !canvas.captureStream ||
+      !MediaRecorder.isTypeSupported("video/webm;codecs=vp9")) {
+    if (!window.MediaRecorder ||
+        !canvas.captureStream) {
+      alert("Video export is not supported in this browser.");
+      return;
+    }
+  }
+
+  const exportCanvas = document.createElement("canvas");
+  exportCanvas.width = WIDTH;
+  exportCanvas.height = HEIGHT;
+
+  const exportCtx = exportCanvas.getContext("2d");
+
+  const fps = Number(document.getElementById("fps").value);
+  const stream = exportCanvas.captureStream(fps);
+
+  let mime = "video/webm;codecs=vp9";
+
+  if (!MediaRecorder.isTypeSupported(mime)) {
+    mime = "video/webm";
+  }
+
+  const recorder = new MediaRecorder(stream, {
+    mimeType: mime
+  });
+
+  const chunks = [];
+
+  recorder.ondataavailable = e => {
+    if (e.data.size > 0) chunks.push(e.data);
+  };
+
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: "video/webm" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "my-flipsketch-animation.webm";
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    stream.getTracks().forEach(t => t.stop());
+  };
+
+  recorder.start();
+
+  const delay = 1000 / fps;
+
+  for (let i = 0; i < frames.length; i++) {
+    exportCtx.clearRect(0, 0, WIDTH, HEIGHT);
+    exportCtx.drawImage(frames[i], 0, 0);
+
+    await new Promise(resolve => setTimeout(resolve, delay));
+  }
+
+  recorder.stop();
+
+  alert("Your video is being exported!");
+}
+
+render();
+
+</script>
+
+</body>
+</html>
