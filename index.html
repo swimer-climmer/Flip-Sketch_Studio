@@ -5,1376 +5,568 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>FlipSketch Studio</title>
-
 <style>
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  background:#171827;
-  color:white;
-  font-family:Arial,sans-serif;
-}
-
-header {
-  background:#222438;
-  padding:17px 24px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid #383b52;
-}
-
-.logo {
-  font-size:23px;
-  font-weight:bold;
-  color:#a995ff;
-}
-
-button {
-  border:0;
-  padding:10px 14px;
-  border-radius:8px;
-  background:#393c56;
-  color:white;
-  cursor:pointer;
-  font-weight:bold;
-}
-
-button:hover { filter:brightness(1.2); }
-button:disabled { opacity:.5; cursor:not-allowed; }
-
-.primary { background:#8265ff; }
-.danger { background:#b94761; }
-
-main {
-  max-width:1400px;
-  padding:20px;
-  margin:auto;
-}
-
-.tabs {
-  display:flex;
-  gap:8px;
-  margin-bottom:20px;
-  border-bottom:1px solid #383b52;
-}
-
-.tab {
-  padding:13px 22px;
-  background:transparent;
-  border-radius:9px 9px 0 0;
-  color:#b9b9ce;
-}
-
-.tab.active {
-  background:#38324f;
-  color:#c6b8ff;
-  border-bottom:3px solid #a995ff;
-}
-
-.panel {
-  display:none;
-}
-
-.panel.active {
-  display:block;
-}
-
-.toolbar {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  padding:14px;
-  background:#24263b;
-  border:1px solid #383b52;
-  border-radius:12px;
-  margin-bottom:17px;
-  align-items:center;
-}
-
-.tool.active { background:#8265ff; }
-
-.tool-group {
-  display:flex;
-  align-items:center;
-  gap:7px;
-}
-
-label {
-  color:#c6c6da;
-  font-size:12px;
-}
-
-input[type="range"] {
-  accent-color:#a995ff;
-  width:110px;
-}
-
-input[type="color"] {
-  width:40px;
-  height:35px;
-  border:0;
-  background:transparent;
-}
-
-.workspace {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 245px;
-  gap:17px;
-}
-
-.box {
-  background:#24263b;
-  border:1px solid #383b52;
-  border-radius:13px;
-  padding:16px;
-}
-
-.box h3 {
-  font-size:15px;
-  margin:0 0 14px;
-}
-
-.canvas-wrap {
-  background:white;
-  width:100%;
-  aspect-ratio:16/9;
-  overflow:hidden;
-  border-radius:7px;
-  touch-action:none;
-}
-
-canvas {
-  display:block;
-  width:100%;
-  height:100%;
-}
-
-.playback {
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-  justify-content:center;
-  align-items:center;
-  padding:15px;
-  background:#24263b;
-  border-radius:12px;
-  margin-top:15px;
-}
-
-.frame-list {
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:9px;
-  margin:13px 0;
-  max-height:420px;
-  overflow:auto;
-}
-
-.frame {
-  background:#34374e;
-  border:2px solid transparent;
-  border-radius:8px;
-  padding:5px;
-  cursor:pointer;
-}
-
-.frame.selected { border-color:#a995ff; }
-
-.frame canvas {
-  background:white;
-  border-radius:4px;
-}
-
-.frame small {
-  display:block;
-  padding:5px;
-  color:#ddd;
-}
-
-.layer-panel {
-  background:#302d49;
-  padding:13px;
-  border-radius:10px;
-  margin-top:13px;
-}
-
-.layer-row {
-  display:flex;
-  gap:10px;
-  align-items:center;
-  margin:8px 0;
-}
-
-.layer-row input[type="range"] {
-  flex:1;
-}
-
-.status {
-  font-size:12px;
-  color:#b7a9ff;
-  margin-top:12px;
-  text-align:center;
-  min-height:16px;
-}
-
-/* CHARACTER TAB */
-
-.character-layout {
-  display:grid;
-  grid-template-columns:minmax(0,1fr) 320px;
-  gap:17px;
-}
-
-.character-left {
-  display:flex;
-  flex-direction:column;
-  gap:15px;
-}
-
-.draw-area {
-  background:#24263b;
-  border:1px solid #383b52;
-  border-radius:12px;
-  padding:15px;
-}
-
-.checkerboard {
-  background-color:#fff;
-  background-image:
-    linear-gradient(45deg,#ddd 25%,transparent 25%),
-    linear-gradient(-45deg,#ddd 25%,transparent 25%),
-    linear-gradient(45deg,transparent 75%,#ddd 75%),
-    linear-gradient(-45deg,transparent 75%,#ddd 75%);
-  background-size:24px 24px;
-  background-position:0 0,0 12px,12px -12px,-12px 0;
-  border-radius:7px;
-  overflow:hidden;
-  touch-action:none;
-}
-
-.draw-area canvas {
-  cursor:crosshair;
-}
-
-.stage-area {
-  background:#24263b;
-  border:1px solid #383b52;
-  padding:15px;
-  border-radius:12px;
-}
-
-.stage {
-  width:100%;
-  aspect-ratio:16/9;
-  background:#f7f7fa;
-  border-radius:7px;
-  overflow:hidden;
-}
-
-.stage canvas {
-  width:100%;
-  height:100%;
-}
-
-.transform-panel {
-  background:#24263b;
-  border:1px solid #383b52;
-  padding:17px;
-  border-radius:12px;
-}
-
-.transform-section {
-  background:#30324a;
-  border-radius:10px;
-  padding:13px;
-  margin-bottom:13px;
-}
-
-.transform-section h4 {
-  margin:0 0 12px;
-  color:#c6b8ff;
-  font-size:14px;
-}
-
-.control {
-  margin-bottom:14px;
-}
-
-.control-header {
-  display:flex;
-  justify-content:space-between;
-  margin-bottom:6px;
-  font-size:12px;
-  color:#ddd;
-}
-
-.control input {
-  width:100%;
-}
-
-.value {
-  color:#b8a7ff;
-  font-weight:bold;
-}
-
-.action-buttons {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
-}
-
-.help {
-  font-size:12px;
-  color:#aaaac2;
-  line-height:1.6;
-  margin-top:12px;
-}
-
-@media(max-width:850px) {
-  .workspace,.character-layout {
-    grid-template-columns:1fr;
-  }
-  main { padding:10px; }
-  header { padding:13px; }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#10131d;color:#f4f5fb;font-family:Arial,sans-serif}
+header{height:64px;padding:15px 22px;background:#191e2c;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #30384c}
+header h1{font-size:21px;margin:0}
+.tabs{display:flex;gap:8px;padding:12px 18px;background:#191e2c;flex-wrap:wrap}
+button,.tab{background:#293247;color:white;border:1px solid #414c65;padding:9px 13px;border-radius:8px;cursor:pointer}
+button:hover,.tab:hover{background:#3a4967}
+.tab.active{background:#7463df;border-color:#9386ff}
+main{padding:16px;max-width:1500px;margin:auto}
+.workspace{display:grid;grid-template-columns:250px minmax(300px,1fr) 260px;gap:14px}
+.panel{background:#1a2030;border:1px solid #30394d;border-radius:12px;padding:14px;min-width:0}
+.panel h3{margin:0 0 13px;font-size:15px}
+.stage-wrap{background:#111722;border:1px solid #38445d;border-radius:12px;padding:12px;display:flex;align-items:center;justify-content:center;min-height:520px}
+canvas{background:#fff;border-radius:5px;max-width:100%;touch-action:none}
+#stage{width:720px;height:480px}
+input,select{width:100%;background:#101725;color:white;border:1px solid #46516a;border-radius:6px;padding:8px;margin:5px 0 12px}
+label{font-size:12px;color:#b9c3d7}
+.small{font-size:12px;color:#9eabc3;line-height:1.5}
+.part{padding:9px;margin:6px 0;background:#252e42;border-radius:7px;cursor:pointer;border:1px solid transparent;font-size:13px}
+.part.selected{border-color:#9b8cff;background:#343d59}
+.row{display:flex;gap:7px}
+.row button{flex:1}
+.section{border-top:1px solid #354057;padding-top:12px;margin-top:12px}
+.hidden{display:none!important}
+#timeline{display:flex;gap:8px;overflow-x:auto;padding:10px;background:#111722;border-radius:8px;margin-top:10px}
+.key{min-width:65px;padding:12px;text-align:center;background:#293247;border-radius:7px;cursor:pointer}
+.key.active{outline:2px solid #9b8cff}
+.tools{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.tools button{font-size:12px}
+#status{color:#b7c4dc;font-size:12px;margin-top:10px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.stage-wrap{min-height:350px}#stage{height:auto}}
 </style>
 </head>
-
 <body>
-
 <header>
-  <div class="logo">✏️ FlipSketch Studio</div>
-  <button class="primary" onclick="exportVideo()">
-    ⬇ Export Video
-  </button>
+  <h1>✏️ FlipSketch Studio</h1>
+  <span class="small">Drawing • Rigging • Animation</span>
 </header>
 
+<nav class="tabs">
+  <button class="tab active" data-tab="draw">Draw Parts</button>
+  <button class="tab" data-tab="rig">Character Rig</button>
+  <button class="tab" data-tab="animate">Animation</button>
+  <button class="tab" data-tab="flipbook">Flipbook</button>
+</nav>
+
 <main>
-
-<div class="tabs">
-  <button class="tab active" id="flipTab"
-    onclick="switchTab('flip')">🎞 Flipbook</button>
-
-  <button class="tab" id="characterTab"
-    onclick="switchTab('character')">🧍 Character Animator</button>
-</div>
-
-<!-- ================================= -->
-<!-- FLIPBOOK TAB -->
-<!-- ================================= -->
-
-<section class="panel active" id="flipPanel">
-
-<div class="toolbar">
-
-  <div class="tool-group">
-    <button class="tool active" id="penBtn"
-      onclick="setTool('pen')">✏ Pencil</button>
-    <button class="tool" id="brushBtn"
-      onclick="setTool('brush')">🖌 Brush</button>
-    <button class="tool" id="eraserBtn"
-      onclick="setTool('eraser')">◻ Eraser</button>
-  </div>
-
-  <div class="tool-group">
-    <label>Color</label>
-    <input type="color" id="color" value="#252525">
-  </div>
-
-  <div class="tool-group">
-    <label>Size</label>
-    <input type="range" id="size" min="1" max="40" value="5">
-    <span id="sizeValue">5</span>
-  </div>
-
-  <button onclick="undo()">↶ Undo</button>
-  <button onclick="clearFrame()">Clear</button>
-</div>
-
-<div class="workspace">
-
-  <div class="box">
-
-    <div id="frameLabel">Frame 1</div>
-
-    <div class="canvas-wrap">
-      <canvas id="canvas" width="1280" height="720"></canvas>
-    </div>
-
-    <div class="layer-panel">
-      <b>👻 Onion Skin</b>
-
-      <div class="layer-row">
-        <label>
-          <input type="checkbox" id="onion" checked>
-          Enabled
-        </label>
-
-        <input type="range" id="opacity"
-          min="5" max="80" value="25">
-
-        <span id="opacityValue">25%</span>
+<section id="draw" class="screen">
+  <div class="workspace">
+    <aside class="panel">
+      <h3>Character Parts</h3>
+      <div class="row">
+        <button onclick="addPart()">＋ Add Part</button>
+        <button onclick="deletePart()">Delete</button>
       </div>
-    </div>
+      <div id="parts"></div>
+      <p class="small">Each part is independent. Draw a head, body, arm, leg, hand, or any other piece separately.</p>
+      <div class="section">
+        <label>Part name</label>
+        <input id="partName" placeholder="Part name" onchange="renamePart(this.value)">
+        <button onclick="clearPart()" style="width:100%">Clear selected part</button>
+      </div>
+    </aside>
 
-    <div class="playback">
-      <button onclick="previousFrame()">◀ Previous</button>
-      <button class="primary" id="playBtn"
-        onclick="togglePlay()">▶ Play</button>
-      <button onclick="nextFrame()">Next ▶</button>
+    <section class="panel">
+      <h3>Part Drawing Canvas</h3>
+      <div class="tools">
+        <button onclick="setTool('pen')">✏️ Pencil</button>
+        <button onclick="setTool('eraser')">⌫ Eraser</button>
+        <button onclick="undoDraw()">Undo</button>
+      </div>
+      <div class="row">
+        <div style="flex:1">
+          <label>Color</label>
+          <input type="color" id="drawColor" value="#252525">
+        </div>
+        <div style="flex:1">
+          <label>Brush size</label>
+          <input type="range" id="brushSize" min="1" max="40" value="7">
+        </div>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="partCanvas" width="720" height="480"></canvas>
+      </div>
+      <div id="status">Select a part and start drawing.</div>
+    </section>
 
-      <label>FPS</label>
-      <input type="range" id="fps" min="1" max="24" value="8">
-      <span id="fpsValue">8</span>
-    </div>
-
+    <aside class="panel">
+      <h3>Part Information</h3>
+      <p class="small">Draw each character piece separately. You can position and connect these pieces in the Character Rig tab.</p>
+      <div class="section">
+        <label>Drawing tip</label>
+        <p class="small">For example, create a body part, left upper arm, left lower arm, and left hand as four separate pieces.</p>
+      </div>
+    </aside>
   </div>
-
-  <div class="box">
-    <h3>🎞 Frames</h3>
-    <div id="frameCount">1 frames</div>
-    <div class="frame-list" id="frameList"></div>
-
-    <button class="primary" style="width:100%"
-      onclick="addFrame()">+ Add Frame</button>
-
-    <button style="width:100%;margin-top:8px"
-      onclick="duplicateFrame()">Duplicate Frame</button>
-
-    <button class="danger" style="width:100%;margin-top:8px"
-      onclick="deleteFrame()">Delete Frame</button>
-  </div>
-
-</div>
-<div class="status" id="flipStatus"></div>
 </section>
 
+<section id="rig" class="screen hidden">
+  <div class="workspace">
+    <aside class="panel">
+      <h3>Rigging Tools</h3>
+      <button style="width:100%" onclick="addJoint()">＋ Add Joint</button>
+      <button style="width:100%;margin-top:7px" onclick="startBone()">＋ Connect Bone</button>
+      <button style="width:100%;margin-top:7px" onclick="clearRig()">Clear Rig</button>
+      <div class="section">
+        <h3>Character Parts</h3>
+        <div id="rigParts"></div>
+      </div>
+      <div class="section">
+        <h3>Rigging Instructions</h3>
+        <p class="small">1. Add joints at shoulders, elbows, wrists, hips, and knees.</p>
+        <p class="small">2. Choose Connect Bone and click two joints.</p>
+        <p class="small">3. Select a part and adjust its pivot and transforms.</p>
+      </div>
+    </aside>
 
-<!-- ================================= -->
-<!-- CHARACTER ANIMATOR TAB -->
-<!-- ================================= -->
+    <section class="panel">
+      <h3>Rig Editor</h3>
+      <div class="tools">
+        <button onclick="rigMode='select'">Select / Move</button>
+        <button onclick="rigMode='joint'">Place Joint</button>
+        <button onclick="startBone()">Connect Bones</button>
+      </div>
+      <div class="stage-wrap">
+        <canvas id="stage" width="720" height="480"></canvas>
+      </div>
+      <div id="rigStatus" class="small">Select a part or add a joint.</div>
+    </section>
 
-<section class="panel" id="characterPanel">
+    <aside class="panel">
+      <h3>Transform Selected Part</h3>
+      <label>X Position</label>
+      <input id="posX" type="number" value="360" oninput="updateTransform()">
+      <label>Y Position</label>
+      <input id="posY" type="number" value="240" oninput="updateTransform()">
+      <label>Rotation (degrees)</label>
+      <input id="rotation" type="range" min="-180" max="180" value="0" oninput="updateTransform()">
+      <label>Scale X</label>
+      <input id="scaleX" type="range" min="0.1" max="3" step=".05" value="1" oninput="updateTransform()">
+      <label>Scale Y</label>
+      <input id="scaleY" type="range" min="0.1" max="3" step=".05" value="1" oninput="updateTransform()">
 
-<div class="character-layout">
-
-  <div class="character-left">
-
-    <!-- DRAW CHARACTER -->
-
-    <div class="draw-area">
-
-      <h3>✏ Draw Your Character</h3>
-
-      <div class="toolbar">
-        <button class="tool active" id="charPenBtn"
-          onclick="setCharTool('pen')">✏ Pencil</button>
-
-        <button class="tool" id="charEraserBtn"
-          onclick="setCharTool('eraser')">Eraser</button>
-
-        <label>Color</label>
-        <input type="color" id="charColor" value="#242424">
-
-        <label>Size</label>
-        <input type="range" id="charSize"
-          min="1" max="35" value="5">
-
-        <button onclick="undoCharacter()">↶ Undo</button>
-        <button onclick="clearCharacter()">Clear</button>
+      <div class="section">
+        <h3>Rotation Pivot</h3>
+        <label>Pivot X</label>
+        <input id="pivotX" type="number" value="360" oninput="updateTransform()">
+        <label>Pivot Y</label>
+        <input id="pivotY" type="number" value="240" oninput="updateTransform()">
+        <p class="small">The pivot is the point around which the selected part rotates.</p>
       </div>
 
-      <div class="checkerboard">
-        <canvas id="drawCanvas" width="600" height="400"></canvas>
+      <div class="section">
+        <h3>Deformers</h3>
+        <label>Translation deformers</label>
+        <input id="translationCount" type="number" min="0" max="20" value="0">
+        <button style="width:100%" onclick="createTranslation()">Add Translation Deformers</button>
+        <label>Scale deformers</label>
+        <input id="scaleCount" type="number" min="0" max="20" value="0">
+        <button style="width:100%;margin-top:5px" onclick="createScale()">Add Scale Deformers</button>
+        <div id="deformerList"></div>
       </div>
-
-      <div class="help">
-        Draw your character here. The checkerboard represents
-        transparent space. Your character can be moved and
-        transformed on the stage below.
-      </div>
-
-      <button class="primary" style="margin-top:12px"
-        onclick="saveCharacter()">
-        Save Character Drawing
-      </button>
-
-    </div>
-
-    <!-- CHARACTER STAGE -->
-
-    <div class="stage-area">
-
-      <h3>🎬 Character Stage</h3>
-
-      <div class="stage">
-        <canvas id="stageCanvas"
-          width="1280" height="720"></canvas>
-      </div>
-
-      <div class="help">
-        The character appears here using your transformation settings.
-        Changes to the controls update the stage immediately.
-      </div>
-
-      <div class="action-buttons" style="margin-top:13px">
-        <button class="primary" onclick="addPoseToFlipbook()">
-          Add Pose to Flipbook
-        </button>
-
-        <button onclick="resetTransform()">
-          Reset Transform
-        </button>
-      </div>
-
-      <div class="status" id="charStatus"></div>
-
-    </div>
-
+    </aside>
   </div>
-
-
-  <!-- TRANSFORM CONTROLS -->
-
-  <aside class="transform-panel">
-
-    <h3>⚙ Character Properties</h3>
-
-    <div class="transform-section">
-
-      <h4>📍 Position</h4>
-
-      <div class="control">
-        <div class="control-header">
-          <label>X Position</label>
-          <span class="value" id="xValue">640</span>
-        </div>
-        <input type="range" id="posX"
-          min="0" max="1280" value="640">
-      </div>
-
-      <div class="control">
-        <div class="control-header">
-          <label>Y Position</label>
-          <span class="value" id="yValue">360</span>
-        </div>
-        <input type="range" id="posY"
-          min="0" max="720" value="360">
-      </div>
-
-    </div>
-
-
-    <div class="transform-section">
-
-      <h4>🔄 Rotation</h4>
-
-      <div class="control">
-        <div class="control-header">
-          <label>Rotation Angle</label>
-          <span class="value" id="rotationValue">0°</span>
-        </div>
-        <input type="range" id="rotation"
-          min="-180" max="180" value="0">
-      </div>
-
-      <button onclick="setControl('rotation',0)">
-        Reset Rotation
-      </button>
-
-    </div>
-
-
-    <!-- TRANSLATION DEFORMER -->
-
-    <div class="transform-section">
-
-      <h4>↔ Translation Deformer</h4>
-
-      <div class="help">
-        Offset the character separately from its main position.
-        This acts as an additional translation control.
-      </div>
-
-      <div class="control">
-        <div class="control-header">
-          <label>Translation X</label>
-          <span class="value" id="translateXValue">0</span>
-        </div>
-        <input type="range" id="translateX"
-          min="-300" max="300" value="0">
-      </div>
-
-      <div class="control">
-        <div class="control-header">
-          <label>Translation Y</label>
-          <span class="value" id="translateYValue">0</span>
-        </div>
-        <input type="range" id="translateY"
-          min="-300" max="300" value="0">
-      </div>
-
-      <button onclick="setControl('translateX',0);setControl('translateY',0)">
-        Reset Translation
-      </button>
-
-    </div>
-
-
-    <!-- SCALE DEFORMER -->
-
-    <div class="transform-section">
-
-      <h4>⤢ Scale Deformer</h4>
-
-      <div class="help">
-        Stretch or shrink the character independently in
-        the horizontal and vertical directions.
-      </div>
-
-      <div class="control">
-        <div class="control-header">
-          <label>Scale X</label>
-          <span class="value" id="scaleXValue">100%</span>
-        </div>
-        <input type="range" id="scaleX"
-          min="10" max="300" value="100">
-      </div>
-
-      <div class="control">
-        <div class="control-header">
-          <label>Scale Y</label>
-          <span class="value" id="scaleYValue">100%</span>
-        </div>
-        <input type="range" id="scaleY"
-          min="10" max="300" value="100">
-      </div>
-
-      <div class="action-buttons">
-        <button onclick="setControl('scaleX',100);
-                         setControl('scaleY',100)">
-          Reset Scale
-        </button>
-
-        <button onclick="setControl('scaleX',150);
-                         setControl('scaleY',150)">
-          Enlarge
-        </button>
-      </div>
-
-    </div>
-
-
-    <button class="primary" style="width:100%"
-      onclick="resetTransform()">
-      Reset All Properties
-    </button>
-
-  </aside>
-
-</div>
 </section>
 
+<section id="animate" class="screen hidden">
+  <div class="workspace">
+    <aside class="panel">
+      <h3>Animation</h3>
+      <button style="width:100%" onclick="saveKeyframe()">＋ Save Keyframe</button>
+      <button style="width:100%;margin-top:8px" onclick="playAnimation()">▶ Play</button>
+      <button style="width:100%;margin-top:8px" onclick="stopAnimation()">■ Stop</button>
+      <div class="section">
+        <label>Frames per second</label>
+        <input id="fps" type="number" min="1" max="60" value="12">
+      </div>
+      <div class="section">
+        <button style="width:100%" onclick="deleteKeyframe()">Delete selected keyframe</button>
+      </div>
+    </aside>
+    <section class="panel" style="grid-column:span 2">
+      <h3>Animation Preview</h3>
+      <div class="stage-wrap">
+        <canvas id="animationCanvas" width="720" height="480"></canvas>
+      </div>
+      <h3 style="margin-top:18px">Timeline</h3>
+      <div id="timeline"></div>
+      <p class="small">Move or rotate your character parts in the Rig tab, then save a keyframe to record the pose.</p>
+    </section>
+  </div>
+</section>
+
+<section id="flipbook" class="screen hidden">
+  <div class="panel">
+    <h3>Flipbook Drawing</h3>
+    <p class="small">A separate simple frame-by-frame drawing area.</p>
+    <div class="tools">
+      <button onclick="addFlipFrame()">＋ New Frame</button>
+      <button onclick="playFlipbook()">▶ Play</button>
+      <button onclick="stopFlipbook()">■ Stop</button>
+      <button onclick="exportFlipbook()">Export WebM</button>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="flipCanvas" width="720" height="480"></canvas>
+    </div>
+    <div id="flipFrames" class="tools" style="margin-top:12px"></div>
+  </div>
+</section>
 </main>
 
 <script>
+const $ = id => document.getElementById(id);
+const partCanvas=$('partCanvas'), partCtx=partCanvas.getContext('2d');
+const stage=$('stage'), ctx=stage.getContext('2d');
+const animationCanvas=$('animationCanvas'), animCtx=animationCanvas.getContext('2d');
+const flipCanvas=$('flipCanvas'), flipCtx=flipCanvas.getContext('2d');
 
-// =====================================
-// TAB SYSTEM
-// =====================================
+let parts=[], selectedPart=0, tool='pen', drawing=false, undoStack=[];
+let joints=[], bones=[], rigMode='select', boneStart=null, selectedJoint=null;
+let animationFrames=[], selectedKey=0, animationTimer=null;
+let deformers=[], flipFrames=[], flipIndex=0, flipTimer=null;
 
-function switchTab(tab) {
-  document.querySelectorAll(".tab").forEach(t =>
-    t.classList.remove("active")
-  );
-
-  document.querySelectorAll(".panel").forEach(p =>
-    p.classList.remove("active")
-  );
-
-  if(tab === "flip") {
-    document.getElementById("flipTab").classList.add("active");
-    document.getElementById("flipPanel").classList.add("active");
-  } else {
-    document.getElementById("characterTab").classList.add("active");
-    document.getElementById("characterPanel").classList.add("active");
-    renderStage();
-  }
-}
-
-
-// =====================================
-// FLIPBOOK ENGINE
-// =====================================
-
-const canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-const WIDTH = 1280;
-const HEIGHT = 720;
-
-let frames = [];
-let currentFrame = 0;
-let tool = "pen";
-let drawing = false;
-let lastX = 0;
-let lastY = 0;
-let playing = false;
-let playTimer = null;
-let undoHistory = [];
-
-function blankFrame() {
-  const c = document.createElement("canvas");
-  c.width = WIDTH;
-  c.height = HEIGHT;
-
-  const cctx = c.getContext("2d");
-  cctx.fillStyle = "white";
-  cctx.fillRect(0,0,WIDTH,HEIGHT);
-
+function blankCanvas(){
+  const c=document.createElement('canvas');
+  c.width=720;c.height=480;
   return c;
 }
-
-frames.push(blankFrame());
-
-function saveUndo() {
-  undoHistory.push(frames[currentFrame].toDataURL());
-  if(undoHistory.length > 30) undoHistory.shift();
+function makePart(name){
+  return {name,canvas:blankCanvas(),x:360,y:240,rotation:0,scaleX:1,scaleY:1,pivotX:360,pivotY:240};
 }
-
-function undo() {
-  if(!undoHistory.length) return;
-
-  const img = new Image();
-  img.onload = () => {
-    frames[currentFrame].getContext("2d").drawImage(img,0,0);
-    render();
-  };
-  img.src = undoHistory.pop();
+function addPart(){
+  parts.push(makePart('Part '+(parts.length+1)));
+  selectedPart=parts.length-1;
+  refreshParts();loadPart();renderStage();
 }
-
-function setTool(t) {
-  tool = t;
-
-  document.querySelectorAll("#flipPanel .tool").forEach(b =>
-    b.classList.remove("active")
-  );
-
-  document.getElementById(t+"Btn").classList.add("active");
+function deletePart(){
+  if(!parts.length)return;
+  parts.splice(selectedPart,1);
+  selectedPart=Math.max(0,selectedPart-1);
+  refreshParts();loadPart();renderStage();
 }
-
-document.getElementById("size").oninput = e => {
-  document.getElementById("sizeValue").textContent = e.target.value;
-};
-
-document.getElementById("opacity").oninput = e => {
-  document.getElementById("opacityValue").textContent =
-    e.target.value+"%";
-  render();
-};
-
-document.getElementById("onion").onchange = render;
-
-document.getElementById("fps").oninput = e => {
-  document.getElementById("fpsValue").textContent = e.target.value;
-};
-
-function getPosition(e) {
-  const r = canvas.getBoundingClientRect();
-
-  return {
-    x:(e.clientX-r.left)*WIDTH/r.width,
-    y:(e.clientY-r.top)*HEIGHT/r.height
-  };
+function current(){return parts[selectedPart]}
+function refreshParts(){
+  $('parts').innerHTML='';
+  $('rigParts').innerHTML='';
+  parts.forEach((p,i)=>{
+    const a=document.createElement('div');
+    a.className='part '+(i===selectedPart?'selected':'');
+    a.textContent='▣ '+p.name;
+    a.onclick=()=>selectPart(i);
+    $('parts').appendChild(a);
+    const b=a.cloneNode(true);
+    b.onclick=()=>selectPart(i);
+    $('rigParts').appendChild(b);
+  });
 }
-
-canvas.addEventListener("pointerdown",e => {
-  if(playing) return;
-
-  e.preventDefault();
-  canvas.setPointerCapture(e.pointerId);
-
-  saveUndo();
-
-  const p = getPosition(e);
-  drawing = true;
-  lastX = p.x;
-  lastY = p.y;
-
-  drawLine(p.x,p.y,p.x,p.y);
-  render();
+function selectPart(i){
+  selectedPart=i;refreshParts();loadPart();loadTransform();renderStage();
+}
+function loadPart(){
+  partCtx.clearRect(0,0,720,480);
+  if(current())partCtx.drawImage(current().canvas,0,0);
+  $('partName').value=current()?.name||'';
+}
+function renamePart(name){
+  if(current()){current().name=name;refreshParts()}
+}
+function clearPart(){
+  if(!current())return;
+  current().canvas=blankCanvas();loadPart();renderStage();
+}
+function setTool(t){tool=t}
+function undoDraw(){
+  if(!undoStack.length||!current())return;
+  current().canvas=undoStack.pop();
+  loadPart();renderStage();
+}
+partCanvas.addEventListener('pointerdown',e=>{
+  if(!current())return;
+  drawing=true;
+  undoStack.push(current().canvas.cloneNode(true));
+  const r=partCanvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)*720/r.width;
+  const y=(e.clientY-r.top)*480/r.height;
+  partCtx.beginPath();partCtx.moveTo(x,y);
+  partCanvas.setPointerCapture(e.pointerId);
+});
+partCanvas.addEventListener('pointermove',e=>{
+  if(!drawing)return;
+  const r=partCanvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)*720/r.width;
+  const y=(e.clientY-r.top)*480/r.height;
+  partCtx.lineWidth=$('brushSize').value;
+  partCtx.lineCap='round';partCtx.lineJoin='round';
+  partCtx.strokeStyle=tool==='eraser'?'white':$('drawColor').value;
+  partCtx.lineTo(x,y);partCtx.stroke();
+});
+partCanvas.addEventListener('pointerup',()=>{
+  if(!drawing)return;
+  drawing=false;
+  if(current()){
+    const c=blankCanvas();c.getContext('2d').drawImage(partCanvas,0,0);
+    current().canvas=c;renderStage();
+  }
 });
 
-canvas.addEventListener("pointermove",e => {
-  if(!drawing || playing) return;
-
-  const p = getPosition(e);
-
-  drawLine(lastX,lastY,p.x,p.y);
-
-  lastX = p.x;
-  lastY = p.y;
-
-  render();
-});
-
-canvas.addEventListener("pointerup",() => drawing=false);
-canvas.addEventListener("pointercancel",() => drawing=false);
-canvas.addEventListener("lostpointercapture",() => drawing=false);
-
-function drawLine(x1,y1,x2,y2) {
-  const c = frames[currentFrame].getContext("2d");
-
+function drawPart(c,p){
   c.save();
-  c.lineCap = "round";
-  c.lineJoin = "round";
-  c.lineWidth = Number(document.getElementById("size").value);
-  c.strokeStyle = tool === "eraser" ?
-    "white" : document.getElementById("color").value;
-
-  if(tool === "brush") c.lineWidth *= 2;
-
-  c.beginPath();
-  c.moveTo(x1,y1);
-  c.lineTo(x2,y2);
-  c.stroke();
+  c.translate(p.x,p.y);
+  c.rotate(p.rotation*Math.PI/180);
+  c.scale(p.scaleX,p.scaleY);
+  c.translate(-p.pivotX,-p.pivotY);
+  c.drawImage(p.canvas,0,0);
   c.restore();
 }
-
-function render() {
-  ctx.clearRect(0,0,WIDTH,HEIGHT);
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = "source-over";
-
-  ctx.drawImage(frames[currentFrame],0,0);
-
-  if(document.getElementById("onion").checked &&
-     currentFrame > 0 && !playing) {
-
-    ctx.save();
-    ctx.globalAlpha =
-      Number(document.getElementById("opacity").value)/100;
-    ctx.globalCompositeOperation = "multiply";
-    ctx.drawImage(frames[currentFrame-1],0,0);
-    ctx.restore();
+function renderStage(){
+  ctx.clearRect(0,0,720,480);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,720,480);
+  parts.forEach(p=>drawPart(ctx,p));
+  bones.forEach(b=>{
+    const a=joints[b.a],d=joints[b.b];
+    if(!a||!d)return;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(d.x,d.y);
+    ctx.strokeStyle='#7463df';ctx.lineWidth=5;ctx.stroke();
+  });
+  joints.forEach((j,i)=>{
+    ctx.beginPath();ctx.arc(j.x,j.y,7,0,Math.PI*2);
+    ctx.fillStyle=i===selectedJoint?'#ff9c4a':'#e3487d';ctx.fill();
+    ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+  });
+  if(current()){
+    ctx.beginPath();ctx.arc(current().x,current().y,5,0,Math.PI*2);
+    ctx.fillStyle='#20a9a0';ctx.fill();
   }
-
-  ctx.globalAlpha = 1;
-  ctx.globalCompositeOperation = "source-over";
-
-  document.getElementById("frameLabel").textContent =
-    "Frame "+(currentFrame+1);
-
-  document.getElementById("frameCount").textContent =
-    frames.length+" frames";
-
-  renderFrameList();
+}
+function loadTransform(){
+  const p=current();if(!p)return;
+  $('posX').value=p.x;$('posY').value=p.y;
+  $('rotation').value=p.rotation;
+  $('scaleX').value=p.scaleX;$('scaleY').value=p.scaleY;
+  $('pivotX').value=p.pivotX;$('pivotY').value=p.pivotY;
+}
+function updateTransform(){
+  const p=current();if(!p)return;
+  p.x=Number($('posX').value);p.y=Number($('posY').value);
+  p.rotation=Number($('rotation').value);
+  p.scaleX=Number($('scaleX').value);p.scaleY=Number($('scaleY').value);
+  p.pivotX=Number($('pivotX').value);p.pivotY=Number($('pivotY').value);
+  renderStage();
 }
 
-function renderFrameList() {
-  const list = document.getElementById("frameList");
-  list.innerHTML = "";
+function addJoint(){
+  joints.push({x:360,y:240});
+  selectedJoint=joints.length-1;
+  rigMode='joint';renderStage();
+  $('rigStatus').textContent='New joint added. Drag it into position.';
+}
+function startBone(){
+  rigMode='bone';boneStart=null;
+  $('rigStatus').textContent='Click one joint, then click another joint to connect them.';
+}
+function clearRig(){
+  joints=[];bones=[];selectedJoint=null;boneStart=null;
+  renderStage();
+}
+function pointerPos(e,canvas){
+  const r=canvas.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*720/r.width,y:(e.clientY-r.top)*480/r.height};
+}
+let draggingJoint=false,draggingPart=false;
+stage.addEventListener('pointerdown',e=>{
+  const q=pointerPos(e,stage);
+  let ji=-1;
+  joints.forEach((j,i)=>{if(Math.hypot(j.x-q.x,j.y-q.y)<14)ji=i});
+  if(rigMode==='joint'){joints.push(q);selectedJoint=joints.length-1;renderStage();return}
+  if(rigMode==='bone'){
+    if(ji>=0){
+      if(boneStart===null)boneStart=ji;
+      else if(boneStart!==ji){
+        bones.push({a:boneStart,b:ji});boneStart=null;
+      }
+      renderStage();
+    }
+    return;
+  }
+  if(ji>=0){selectedJoint=ji;draggingJoint=true;stage.setPointerCapture(e.pointerId);return}
+  if(current()){draggingPart=true;stage.setPointerCapture(e.pointerId)}
+});
+stage.addEventListener('pointermove',e=>{
+  const q=pointerPos(e,stage);
+  if(draggingJoint&&selectedJoint!==null){
+    joints[selectedJoint]=q;renderStage();
+  }else if(draggingPart&&current()){
+    current().x=q.x;current().y=q.y;loadTransform();renderStage();
+  }
+});
+stage.addEventListener('pointerup',()=>{draggingJoint=false;draggingPart=false});
 
-  frames.forEach((f,i) => {
-    const item = document.createElement("div");
-    item.className = "frame"+(i===currentFrame?" selected":"");
-
-    const preview = document.createElement("canvas");
-    preview.width = 160;
-    preview.height = 90;
-    preview.getContext("2d").drawImage(f,0,0,160,90);
-
-    const label = document.createElement("small");
-    label.textContent = "Frame "+(i+1);
-
-    item.append(preview,label);
-
-    item.onclick = () => {
-      stopPlayback();
-      currentFrame = i;
-      undoHistory = [];
-      render();
-    };
-
-    list.appendChild(item);
+function createTranslation(){
+  const count=Math.max(0,Math.min(20,Number($('translationCount').value)||0));
+  addDeformers('Translation',count);
+}
+function createScale(){
+  const count=Math.max(0,Math.min(20,Number($('scaleCount').value)||0));
+  addDeformers('Scale',count);
+}
+function addDeformers(type,count){
+  if(!current())return;
+  for(let i=0;i<count;i++){
+    deformers.push({type,part:selectedPart,x:current().x+(i+1)*12,y:current().y+(i+1)*12,amount:1});
+  }
+  refreshDeformers();
+}
+function refreshDeformers(){
+  $('deformerList').innerHTML='';
+  deformers.forEach((d,i)=>{
+    const el=document.createElement('div');
+    el.className='part';
+    el.innerHTML='<b>'+d.type+' Deformer '+(i+1)+'</b><br><span class="small">Part: '+(parts[d.part]?.name||'Unknown')+'</span>';
+    const input=document.createElement('input');
+    input.type='range';input.min='0.1';input.max='3';input.step='.05';input.value=d.amount;
+    input.oninput=()=>{d.amount=Number(input.value);renderStage()};
+    el.appendChild(input);$('deformerList').appendChild(el);
+  });
+}
+function drawDeformers(c){
+  deformers.forEach(d=>{
+    if(d.part!==selectedPart)return;
+    c.beginPath();c.arc(d.x,d.y,9,0,Math.PI*2);
+    c.fillStyle=d.type==='Translation'?'#18a9a0':'#f19a3e';c.fill();
   });
 }
 
-function addFrame() {
-  stopPlayback();
-  frames.splice(currentFrame+1,0,blankFrame());
-  currentFrame++;
-  undoHistory = [];
-  render();
+function snapshot(){
+  return parts.map(p=>({
+    x:p.x,y:p.y,rotation:p.rotation,scaleX:p.scaleX,scaleY:p.scaleY,
+    pivotX:p.pivotX,pivotY:p.pivotY
+  }));
 }
-
-function duplicateFrame() {
-  stopPlayback();
-
-  const copy = blankFrame();
-  copy.getContext("2d").drawImage(frames[currentFrame],0,0);
-
-  frames.splice(currentFrame+1,0,copy);
-  currentFrame++;
-  undoHistory = [];
-  render();
+function saveKeyframe(){
+  if(!parts.length)return;
+  animationFrames.push(snapshot());
+  selectedKey=animationFrames.length-1;
+  refreshTimeline();
 }
-
-function deleteFrame() {
-  if(frames.length===1) {
-    alert("You need at least one frame!");
-    return;
-  }
-
-  stopPlayback();
-  frames.splice(currentFrame,1);
-  currentFrame = Math.min(currentFrame,frames.length-1);
-  undoHistory = [];
-  render();
+function refreshTimeline(){
+  $('timeline').innerHTML='';
+  animationFrames.forEach((f,i)=>{
+    const el=document.createElement('div');
+    el.className='key '+(i===selectedKey?'active':'');
+    el.textContent='Frame '+(i+1);
+    el.onclick=()=>{selectedKey=i;applyKeyframe(f);refreshTimeline()};
+    $('timeline').appendChild(el);
+  });
 }
-
-function clearFrame() {
-  if(!confirm("Clear this frame?")) return;
-
-  saveUndo();
-
-  const c = frames[currentFrame].getContext("2d");
-  c.fillStyle = "white";
-  c.fillRect(0,0,WIDTH,HEIGHT);
-
-  render();
+function applyKeyframe(frame){
+  frame.forEach((v,i)=>{
+    if(!parts[i])return;
+    Object.assign(parts[i],v);
+  });
+  if(current())loadTransform();
+  renderStage();renderAnimation();
 }
-
-function nextFrame() {
-  stopPlayback();
-  currentFrame = (currentFrame+1)%frames.length;
-  undoHistory = [];
-  render();
+function deleteKeyframe(){
+  if(!animationFrames.length)return;
+  animationFrames.splice(selectedKey,1);
+  selectedKey=Math.max(0,selectedKey-1);
+  refreshTimeline();
 }
-
-function previousFrame() {
-  stopPlayback();
-  currentFrame = (currentFrame-1+frames.length)%frames.length;
-  undoHistory = [];
-  render();
+function renderAnimation(){
+  animCtx.clearRect(0,0,720,480);
+  animCtx.fillStyle='white';animCtx.fillRect(0,0,720,480);
+  parts.forEach(p=>drawPart(animCtx,p));
 }
-
-function togglePlay() {
-  playing ? stopPlayback() : startPlayback();
-}
-
-function startPlayback() {
-  playing = true;
-
-  document.getElementById("playBtn").textContent = "⏸ Pause";
-
-  const fps = Number(document.getElementById("fps").value);
-
-  playTimer = setInterval(() => {
-    currentFrame = (currentFrame+1)%frames.length;
-    render();
+function playAnimation(){
+  stopAnimation();
+  if(animationFrames.length<2)return;
+  let i=0;
+  const fps=Math.max(1,Math.min(60,Number($('fps').value)||12));
+  animationTimer=setInterval(()=>{
+    applyKeyframe(animationFrames[i]);
+    i=(i+1)%animationFrames.length;
   },1000/fps);
-
-  render();
+}
+function stopAnimation(){
+  if(animationTimer)clearInterval(animationTimer);
+  animationTimer=null;
 }
 
-function stopPlayback() {
-  playing = false;
-  clearInterval(playTimer);
-  document.getElementById("playBtn").textContent = "▶ Play";
-  render();
-}
-
-
-// =====================================
-// CHARACTER DRAWING ENGINE
-// =====================================
-
-const drawCanvas = document.getElementById("drawCanvas");
-const drawCtx = drawCanvas.getContext("2d");
-
-let charTool = "pen";
-let charDrawing = false;
-let charLastX = 0;
-let charLastY = 0;
-let characterHistory = [];
-let savedCharacter = null;
-
-function setCharTool(t) {
-  charTool = t;
-
-  document.querySelectorAll("#characterPanel .tool").forEach(b =>
-    b.classList.remove("active")
-  );
-
-  document.getElementById(
-    t === "pen" ? "charPenBtn" : "charEraserBtn"
-  ).classList.add("active");
-}
-
-function saveCharacterUndo() {
-  characterHistory.push(drawCanvas.toDataURL());
-
-  if(characterHistory.length > 30) {
-    characterHistory.shift();
-  }
-}
-
-function undoCharacter() {
-  if(!characterHistory.length) return;
-
-  const img = new Image();
-
-  img.onload = () => {
-    drawCtx.clearRect(0,0,600,400);
-    drawCtx.drawImage(img,0,0);
-    renderStage();
+document.querySelectorAll('.tab').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+    btn.classList.add('active');$(btn.dataset.tab).classList.remove('hidden');
+    renderStage();renderAnimation();
   };
-
-  img.src = characterHistory.pop();
-}
-
-function clearCharacter() {
-  if(!confirm("Clear your character drawing?")) return;
-
-  saveCharacterUndo();
-  drawCtx.clearRect(0,0,600,400);
-  savedCharacter = null;
-  renderStage();
-}
-
-function getCharPosition(e) {
-  const r = drawCanvas.getBoundingClientRect();
-
-  return {
-    x:(e.clientX-r.left)*600/r.width,
-    y:(e.clientY-r.top)*400/r.height
-  };
-}
-
-drawCanvas.addEventListener("pointerdown",e => {
-  e.preventDefault();
-  drawCanvas.setPointerCapture(e.pointerId);
-
-  saveCharacterUndo();
-
-  const p = getCharPosition(e);
-
-  charDrawing = true;
-  charLastX = p.x;
-  charLastY = p.y;
-
-  drawCharacterLine(p.x,p.y,p.x,p.y);
-  renderStage();
 });
 
-drawCanvas.addEventListener("pointermove",e => {
-  if(!charDrawing) return;
-
-  const p = getCharPosition(e);
-
-  drawCharacterLine(charLastX,charLastY,p.x,p.y);
-
-  charLastX = p.x;
-  charLastY = p.y;
-
-  renderStage();
-});
-
-drawCanvas.addEventListener("pointerup",() => charDrawing=false);
-drawCanvas.addEventListener("pointercancel",() => charDrawing=false);
-drawCanvas.addEventListener("lostpointercapture",() => charDrawing=false);
-
-function drawCharacterLine(x1,y1,x2,y2) {
-  drawCtx.save();
-  drawCtx.lineCap = "round";
-  drawCtx.lineJoin = "round";
-
-  drawCtx.lineWidth =
-    Number(document.getElementById("charSize").value);
-
-  drawCtx.strokeStyle =
-    charTool === "eraser" ?
-      "rgba(0,0,0,0)" :
-      document.getElementById("charColor").value;
-
-  if(charTool === "eraser") {
-    drawCtx.globalCompositeOperation = "destination-out";
-  }
-
-  drawCtx.beginPath();
-  drawCtx.moveTo(x1,y1);
-  drawCtx.lineTo(x2,y2);
-  drawCtx.stroke();
-
-  drawCtx.restore();
+let flipDrawing=false;
+flipFrames.push(blankCanvas());
+function addFlipFrame(){
+  flipFrames.push(blankCanvas());flipIndex=flipFrames.length-1;
+  loadFlipFrame();refreshFlipFrames();
 }
-
-// Save a clean copy of the character drawing.
-
-function saveCharacter() {
-  const copy = document.createElement("canvas");
-  copy.width = 600;
-  copy.height = 400;
-
-  copy.getContext("2d").drawImage(drawCanvas,0,0);
-
-  savedCharacter = copy;
-
-  document.getElementById("charStatus").textContent =
-    "✓ Character drawing saved!";
-
-  renderStage();
+function loadFlipFrame(){
+  flipCtx.clearRect(0,0,720,480);
+  flipCtx.drawImage(flipFrames[flipIndex],0,0);
 }
-
-
-// =====================================
-// CHARACTER TRANSFORMATION ENGINE
-// =====================================
-
-const stageCanvas = document.getElementById("stageCanvas");
-const stageCtx = stageCanvas.getContext("2d");
-
-const controls = [
-  "posX",
-  "posY",
-  "rotation",
-  "translateX",
-  "translateY",
-  "scaleX",
-  "scaleY"
-];
-
-const valueDisplays = {
-  posX:"xValue",
-  posY:"yValue",
-  rotation:"rotationValue",
-  translateX:"translateXValue",
-  translateY:"translateYValue",
-  scaleX:"scaleXValue",
-  scaleY:"scaleYValue"
-};
-
-controls.forEach(id => {
-  document.getElementById(id).addEventListener("input",() => {
-    updateValues();
-    renderStage();
-  });
-});
-
-function getControl(id) {
-  return Number(document.getElementById(id).value);
-}
-
-function setControl(id,value) {
-  document.getElementById(id).value = value;
-  updateValues();
-  renderStage();
-}
-
-function updateValues() {
-  controls.forEach(id => {
-    const v = getControl(id);
-    let display = v;
-
-    if(id==="rotation") display += "°";
-    if(id==="scaleX" || id==="scaleY") display += "%";
-
-    document.getElementById(valueDisplays[id]).textContent =
-      display;
+function refreshFlipFrames(){
+  $('flipFrames').innerHTML='';
+  flipFrames.forEach((f,i)=>{
+    const b=document.createElement('button');
+    b.textContent='Frame '+(i+1);
+    b.onclick=()=>{flipIndex=i;loadFlipFrame()};
+    $('flipFrames').appendChild(b);
   });
 }
-
-function resetTransform() {
-  setControl("posX",640);
-  setControl("posY",360);
-  setControl("rotation",0);
-  setControl("translateX",0);
-  setControl("translateY",0);
-  setControl("scaleX",100);
-  setControl("scaleY",100);
+flipCanvas.addEventListener('pointerdown',e=>{
+  flipDrawing=true;
+  const q=pointerPos(e,flipCanvas);
+  flipCtx.beginPath();flipCtx.moveTo(q.x,q.y);
+});
+flipCanvas.addEventListener('pointermove',e=>{
+  if(!flipDrawing)return;
+  const q=pointerPos(e,flipCanvas);
+  flipCtx.lineWidth=6;flipCtx.lineCap='round';flipCtx.strokeStyle='#222';
+  flipCtx.lineTo(q.x,q.y);flipCtx.stroke();
+  const c=blankCanvas();c.getContext('2d').drawImage(flipCanvas,0,0);
+  flipFrames[flipIndex]=c;
+});
+flipCanvas.addEventListener('pointerup',()=>flipDrawing=false);
+function playFlipbook(){
+  stopFlipbook();let i=0;
+  flipTimer=setInterval(()=>{
+    flipIndex=i;loadFlipFrame();i=(i+1)%flipFrames.length;
+  },100);
 }
-
-function renderStage() {
-  stageCtx.clearRect(0,0,1280,720);
-
-  // Stage background
-  stageCtx.fillStyle = "#f7f7fa";
-  stageCtx.fillRect(0,0,1280,720);
-
-  // Stage center guides
-  stageCtx.save();
-  stageCtx.strokeStyle = "#e0e0eb";
-  stageCtx.lineWidth = 1;
-  stageCtx.setLineDash([8,8]);
-
-  stageCtx.beginPath();
-  stageCtx.moveTo(640,0);
-  stageCtx.lineTo(640,720);
-  stageCtx.moveTo(0,360);
-  stageCtx.lineTo(1280,360);
-  stageCtx.stroke();
-  stageCtx.restore();
-
-  if(!savedCharacter) {
-    stageCtx.fillStyle = "#999";
-    stageCtx.font = "26px Arial";
-    stageCtx.textAlign = "center";
-    stageCtx.fillText(
-      "Draw and save a character to begin",
-      640,360
-    );
-    return;
-  }
-
-  const x = getControl("posX") +
-            getControl("translateX");
-
-  const y = getControl("posY") +
-            getControl("translateY");
-
-  const rotation = getControl("rotation") * Math.PI / 180;
-
-  const scaleX = getControl("scaleX") / 100;
-  const scaleY = getControl("scaleY") / 100;
-
-  stageCtx.save();
-
-  // Move character to its position
-  stageCtx.translate(x,y);
-
-  // Rotate character around its center
-  stageCtx.rotate(rotation);
-
-  // Apply horizontal and vertical scaling
-  stageCtx.scale(scaleX,scaleY);
-
-  // Draw character centered at its origin
-  stageCtx.drawImage(
-    savedCharacter,
-    -300,
-    -200,
-    600,
-    400
-  );
-
-  stageCtx.restore();
-}
-
-function addPoseToFlipbook() {
-  if(!savedCharacter) {
-    alert("Draw and save a character first!");
-    return;
-  }
-
-  const pose = blankFrame();
-
-  // Render the current stage pose onto a new animation frame.
-  pose.getContext("2d").drawImage(stageCanvas,0,0);
-
-  stopPlayback();
-
-  frames.splice(currentFrame+1,0,pose);
-  currentFrame++;
-
-  undoHistory = [];
-  render();
-
-  switchTab("flip");
-
-  document.getElementById("flipStatus").textContent =
-    "✓ Character pose added to your flipbook!";
-}
-
-
-// =====================================
-// VIDEO EXPORT
-// =====================================
-
-async function exportVideo() {
-  stopPlayback();
-
-  if(!window.MediaRecorder ||
-     !HTMLCanvasElement.prototype.captureStream) {
-    alert("Video export is not supported in this browser.");
-    return;
-  }
-
-  const exportCanvas = document.createElement("canvas");
-  exportCanvas.width = WIDTH;
-  exportCanvas.height = HEIGHT;
-
-  const exportCtx = exportCanvas.getContext("2d");
-
-  const fps = Number(document.getElementById("fps").value);
-  const stream = exportCanvas.captureStream(fps);
-
-  let mime = "video/webm;codecs=vp9";
-
-  if(!MediaRecorder.isTypeSupported(mime)) {
-    mime = "video/webm";
-  }
-
-  if(!MediaRecorder.isTypeSupported(mime)) {
-    alert("WebM export is not supported.");
-    stream.getTracks().forEach(t=>t.stop());
-    return;
-  }
-
-  const recorder = new MediaRecorder(stream,{mimeType:mime});
-  const chunks = [];
-
-  recorder.ondataavailable = e => {
-    if(e.data.size>0) chunks.push(e.data);
+function stopFlipbook(){if(flipTimer)clearInterval(flipTimer);flipTimer=null}
+function exportFlipbook(){
+  const stream=flipCanvas.captureStream(12);
+  const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+  const chunks=[];
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{
+    const url=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));
+    const a=document.createElement('a');a.href=url;a.download='flipsketch.webm';a.click();
   };
-
-  const btn = document.querySelector("header .primary");
-  btn.disabled = true;
-  btn.textContent = "Exporting...";
-
-  recorder.onstop = () => {
-    const blob = new Blob(chunks,{type:mime});
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "flipsketch-animation.webm";
-    a.click();
-
-    setTimeout(()=>URL.revokeObjectURL(url),3000);
-
-    stream.getTracks().forEach(t=>t.stop());
-
-    btn.disabled = false;
-    btn.textContent = "⬇ Export Video";
-  };
-
   recorder.start();
-
-  const delay = 1000/fps;
-
-  for(let i=0;i<frames.length;i++) {
-    exportCtx.clearRect(0,0,WIDTH,HEIGHT);
-    exportCtx.drawImage(frames[i],0,0);
-
-    await new Promise(resolve=>setTimeout(resolve,delay));
-  }
-
-  recorder.stop();
+  let i=0;
+  const timer=setInterval(()=>{
+    flipIndex=i;loadFlipFrame();i++;
+    if(i>=flipFrames.length){clearInterval(timer);recorder.stop()}
+  },1000/12);
 }
 
-
-// =====================================
-// START
-// =====================================
-
-updateValues();
-render();
+// Initialize
+addPart();
+refreshFlipFrames();
 renderStage();
-
+renderAnimation();
 </script>
-
 </body>
 </html>
